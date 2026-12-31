@@ -184,9 +184,13 @@ cp .env.example .env
 chmod 600 .env
 ```
 
+Впишите токены в этот `.env`: шаблон пустой, а в `~/.config/slack-personal-mcp` `server.py` не
+заглядывает. Если тот файл уже заполнен, скопируйте его сюда вместо `.env.example` или укажите
+путь к нему в `SLACK_ENV_FILE`.
+
 Командой укажите `/path/to/slack-personal-mcp/.venv/bin/python`, единственным аргументом
 `/path/to/slack-personal-mcp/server.py` (на Windows `.venv\Scripts\python.exe`). `server.py`
-читает `.env` рядом с собой, git этот файл игнорирует, поэтому `SLACK_ENV_FILE` не нужен.
+читает `.env` рядом с собой, git этот файл игнорирует.
 
 </details>
 
@@ -263,7 +267,9 @@ Slack-приложение, переустановите его и замени�
 [CHANGELOG.md](CHANGELOG.md).
 
 **Удаление:** `claude mcp remove slack-personal`, `codex mcp remove slack-personal` или удалите
-запись из JSON клиента. Затем удалите `~/.config/slack-personal-mcp`, где лежат токены.
+запись из JSON клиента. Затем удалите токены отовсюду, куда их записали:
+`~/.config/slack-personal-mcp`, `.env` в клоне, ваш файл из `SLACK_ENV_FILE` или переменные
+окружения.
 Отправленные сообщения остаются в Slack, скачанные файлы в `~/Downloads/slack`.
 
 **Отзыв токена:** удаление сервера токен не отзывает. Отзовите доступ приложения в Slack, как

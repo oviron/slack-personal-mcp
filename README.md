@@ -179,10 +179,14 @@ cp .env.example .env
 chmod 600 .env
 ```
 
+Put your tokens into this `.env`: the template is empty, and `server.py` does not look into
+`~/.config/slack-personal-mcp`. If you already filled that file, copy it here instead of
+`.env.example`, or point `SLACK_ENV_FILE` at it.
+
 Use `/path/to/slack-personal-mcp/.venv/bin/python` as the command and
 `/path/to/slack-personal-mcp/server.py` as its only argument
 (`.venv\Scripts\python.exe` on Windows). `server.py` reads `.env` next to it, which git
-ignores, so `SLACK_ENV_FILE` is not needed.
+ignores.
 
 </details>
 
@@ -259,8 +263,9 @@ clone run `git pull` and `uv sync`. If a new version needs new scopes, add them 
 app, reinstall it and replace the token. [CHANGELOG.md](CHANGELOG.md) lists what changed.
 
 **Uninstall:** `claude mcp remove slack-personal`, `codex mcp remove slack-personal`, or delete
-the entry from the client's JSON. Then delete `~/.config/slack-personal-mcp`, which holds the
-tokens. Messages you sent stay in Slack, downloaded files stay in `~/Downloads/slack`.
+the entry from the client's JSON. Then delete the tokens wherever you put them:
+`~/.config/slack-personal-mcp`, `.env` in the clone, your own `SLACK_ENV_FILE`, or environment
+variables. Messages you sent stay in Slack, downloaded files stay in `~/Downloads/slack`.
 
 **Revoke the token:** removing the server does not do it. Revoke the app's authorization in
 Slack as described in
