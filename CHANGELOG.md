@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-31
+
 ### Added
 
 - Russian README and this changelog. The tool reference moved to `docs/tools.md`, the channel
@@ -17,6 +19,11 @@ All notable changes to this project are documented here. The format is based on
   text stays out of the logs. With `--channel` the server speaks only the handshake protocol,
   because the newer one cannot carry the channel.
 - Updated Python and GitHub Actions dependencies.
+
+### Fixed
+
+- `~` in `SLACK_ENV_FILE` means the home folder. Before, the file was not found and the server
+  started without tokens and without a word about it.
 
 ## [0.3.0] - 2026-11-27
 
@@ -88,7 +95,8 @@ New features need new user token scopes: add them and reinstall the Slack app.
 First version, not tagged: 14 tools in a single `server.py`, and a style gate that can be turned
 off.
 
-[Unreleased]: https://github.com/oviron/slack-personal-mcp/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/oviron/slack-personal-mcp/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/oviron/slack-personal-mcp/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/oviron/slack-personal-mcp/compare/v0.2.3...v0.3.0
 [0.2.3]: https://github.com/oviron/slack-personal-mcp/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/oviron/slack-personal-mcp/compare/v0.2.1...v0.2.2

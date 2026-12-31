@@ -131,7 +131,7 @@ SLACK_USER_TOKEN_SIDE_PROJECT=xoxp-...
 
 ```bash
 claude mcp add --scope user --env SLACK_ENV_FILE="$HOME/.config/slack-personal-mcp/.env" --transport stdio slack-personal -- \
-  uvx --from git+https://github.com/oviron/slack-personal-mcp@v0.3.0 slack-personal-mcp
+  uvx --from git+https://github.com/oviron/slack-personal-mcp@v0.3.1 slack-personal-mcp
 ```
 
 **Claude Desktop** (Settings → Developer → Edit Config, `claude_desktop_config.json`) и
@@ -144,7 +144,7 @@ claude mcp add --scope user --env SLACK_ENV_FILE="$HOME/.config/slack-personal-m
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/oviron/slack-personal-mcp@v0.3.0",
+        "git+https://github.com/oviron/slack-personal-mcp@v0.3.1",
         "slack-personal-mcp"
       ],
       "env": { "SLACK_ENV_FILE": "/absolute/path/to/.config/slack-personal-mcp/.env" }
@@ -158,11 +158,11 @@ claude mcp add --scope user --env SLACK_ENV_FILE="$HOME/.config/slack-personal-m
 ```toml
 [mcp_servers.slack-personal]
 command = "uvx"
-args = ["--from", "git+https://github.com/oviron/slack-personal-mcp@v0.3.0", "slack-personal-mcp"]
+args = ["--from", "git+https://github.com/oviron/slack-personal-mcp@v0.3.1", "slack-personal-mcp"]
 env = { SLACK_ENV_FILE = "/absolute/path/to/.config/slack-personal-mcp/.env" }
 ```
 
-Путь в `SLACK_ENV_FILE` должен быть абсолютным: `~` не раскрывается. Если клиент не находит
+Путь в `SLACK_ENV_FILE` должен быть абсолютным или начинаться с `~`. Если клиент не находит
 `uvx`, укажите в `command` полный путь к нему (`which uvx`).
 
 ### 4. Проверьте
@@ -262,7 +262,7 @@ Claude Code, как [канал](https://code.claude.com/docs/en/channels-refere
 
 ## Обновление и удаление
 
-**Обновление:** замените тег в конфиге клиента (`@v0.3.0`) на более новый из
+**Обновление:** замените тег в конфиге клиента (`@v0.3.1`) на более новый из
 [релизов](https://github.com/oviron/slack-personal-mcp/releases) и перезапустите клиент. В клоне
 выполните `git pull` и `uv sync`. Если новой версии нужны новые права, добавьте их в
 Slack-приложение, переустановите его и замените токен. Что изменилось, написано в
@@ -284,7 +284,7 @@ Slack-приложение, переустановите его и замени�
 
 | Ошибка | Что делать |
 |---|---|
-| `Unknown Slack workspace ...; choose one of: none set` | Токены не загрузились: проверьте, что в `SLACK_ENV_FILE` абсолютный путь к нужному файлу |
+| `Unknown Slack workspace ...; choose one of: none set` | Токены не загрузились: проверьте, что путь в `SLACK_ENV_FILE` абсолютный (или начинается с `~`) и ведёт к нужному файлу |
 | `missing_scope` | Добавьте названное в ошибке право в **User Token Scopes**, переустановите приложение, замените токен |
 | `not_in_channel` | Сначала вступите в канал в Slack |
 | `channel_not_found` | Проверьте id; в приватном канале или переписке нужно участвовать |

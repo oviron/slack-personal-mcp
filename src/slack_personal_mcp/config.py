@@ -10,10 +10,10 @@ OFF = ("0", "off", "false", "no")
 
 
 def load_env(default_env_file: str | None = None) -> None:
-    """Load SLACK_ENV_FILE (empty = none), else default_env_file; real environment variables win."""
+    """Load SLACK_ENV_FILE (empty = none, ~ = home), else default_env_file; real environment variables win."""
     path = os.environ.get("SLACK_ENV_FILE", default_env_file)
     if path:
-        load_dotenv(path)
+        load_dotenv(os.path.expanduser(path))  # no shell expands ~ in a client config
 
 
 def alias(name: str) -> str:
