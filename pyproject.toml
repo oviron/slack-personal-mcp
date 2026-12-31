@@ -40,7 +40,10 @@ only-include = [
     "server.py",
     "slack-app-manifest.yaml",
     ".env.example",
+    "docs",
     "README.md",
+    "README.ru.md",
+    "CHANGELOG.md",
     "LICENSE",
     "uv.lock",
 ]
