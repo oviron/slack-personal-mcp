@@ -5,7 +5,7 @@ import tempfile
 import httpx
 import pytest
 from conftest import body
-from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.mcpserver.exceptions import ToolError
 
 from slack_personal_mcp import tools_files
 from slack_personal_mcp.server import mcp
@@ -304,8 +304,8 @@ async def test_download_into_symlinked_folder_lands_in_the_target(slack, call_to
 
 
 async def test_structured_content():
-    _, structured = await mcp.call_tool("slack_lint", {"text": "hi"})
-    assert structured == {"clean": True, "errors": [], "warnings": []}
+    result = await mcp.call_tool("slack_lint", {"text": "hi"})
+    assert result.structured_content == {"clean": True, "errors": [], "warnings": []}
 
 
 async def test_download_folder_swapped_mid_transfer_keeps_the_opened_folder(slack, call_tool, tmp_path):

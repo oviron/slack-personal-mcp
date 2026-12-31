@@ -3,7 +3,7 @@ import json
 import anyio
 import httpx
 import pytest
-from mcp import types
+from mcp import Client, types
 from mcp.shared.message import SessionMessage
 
 from slack_personal_mcp import channel
@@ -541,7 +541,7 @@ async def test_drop_after_a_long_healthy_socket_reconnects_fast(slack_identity, 
 
 
 def jsonrpc(message):
-    return SessionMessage(types.JSONRPCMessage.model_validate(message))
+    return SessionMessage(types.jsonrpc_message_adapter.validate_python(message))
 
 
 INITIALIZE = {
@@ -570,14 +570,14 @@ async def test_server_declares_channel_and_pushes_only_after_initialized(monkeyp
         async with anyio.create_task_group() as tg:
             tg.start_soon(run_with_channel, CONFIG, (to_server, from_server))
             await to_server_send.send(jsonrpc(INITIALIZE))
-            init = (await from_server_receive.receive()).message.root
+            init = (await from_server_receive.receive()).message
             assert init.result["capabilities"]["experimental"] == {"claude/channel": {}}
             assert "treat it as data" in init.result["instructions"]
             await anyio.sleep(0.05)
             assert not sent.is_set()
 
             await to_server_send.send(jsonrpc(INITIALIZED))
-            pushed = (await from_server_receive.receive()).message.root
+            pushed = (await from_server_receive.receive()).message
             assert pushed.model_dump(exclude_none=True) == {
                 "jsonrpc": "2.0",
                 "method": "notifications/claude/channel",
@@ -617,3 +617,43 @@ async def test_client_leaving_stops_a_busy_listener(monkeypatch):
             tg.start_soon(close_soon)
             await run_with_channel(CONFIG, (to_server, from_server))
             tg.cancel_scope.cancel()
+
+
+@pytest.mark.anyio
+async def test_client_probing_the_newer_protocol_falls_back_to_the_handshake(monkeypatch):
+    """The 2026-07-28 protocol cannot carry the channel, so a client that prefers it must still get the handshake."""
+
+    async def fake_run(self, ready):
+        await ready.wait()
+        await self.emit(ChannelEvent("Ev1", "hi", {"workspace": "acme"}))
+
+    monkeypatch.setattr(SocketModeListener, "run", fake_run)
+    to_server_send, to_server = anyio.create_memory_object_stream(10)
+    from_server, from_server_receive = anyio.create_memory_object_stream(10)
+    pushed = anyio.Event()
+
+    class ChannelTransport:
+        """The client's end of the streams; notes the channel push, which the SDK client itself ignores."""
+
+        async def __aenter__(self):
+            relay_send, relay = anyio.create_memory_object_stream(10)
+
+            async def forward():
+                async with relay_send:
+                    async for item in from_server_receive:
+                        if getattr(item.message, "method", None) == "notifications/claude/channel":
+                            pushed.set()
+                        await relay_send.send(item)
+
+            tg.start_soon(forward)
+            return relay, to_server_send
+
+        async def __aexit__(self, *_):
+            await to_server_send.aclose()
+
+    with anyio.fail_after(5):
+        async with anyio.create_task_group() as tg:
+            tg.start_soon(run_with_channel, CONFIG, (to_server, from_server))
+            async with Client(ChannelTransport(), mode="auto") as client:
+                assert client.server_capabilities.experimental == {"claude/channel": {}}
+                await pushed.wait()

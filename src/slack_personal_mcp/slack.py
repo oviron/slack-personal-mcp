@@ -11,8 +11,9 @@ from .message_text import attachments_text, blocks_text
 
 SLACK = "https://slack.com/api"
 
-# httpx logs every request URL at INFO, and FastMCP turns INFO on: search queries would land in client logs.
-for _name in ("httpx", "httpcore"):
+# MCPServer turns INFO on. There httpx logs every request URL, with search queries, and the SDK logs the text of
+# every tool error, with quotes from refused drafts: neither belongs in client logs.
+for _name in ("httpx", "httpcore", "mcp.server.mcpserver.server"):
     logging.getLogger(_name).setLevel(logging.WARNING)
 
 # Methods that change something in Slack. A failure after the request left the machine may still have

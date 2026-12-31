@@ -2,7 +2,7 @@ import json
 
 import pytest
 from conftest import body
-from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.mcpserver.exceptions import ToolError
 
 from slack_personal_mcp.server import mcp
 
@@ -18,17 +18,17 @@ EXTRA_TOOLS = {
 
 
 async def result(name, **arguments):
-    content, structured = await mcp.call_tool(name, arguments)
-    assert json.loads(content[0].text) == structured
-    return structured
+    out = await mcp.call_tool(name, arguments)
+    assert json.loads(out.content[0].text) == out.structured_content
+    return out.structured_content
 
 
 async def test_extra_tools_are_structured_and_read_only():
     tools = {tool.name: tool for tool in await mcp.list_tools()}
     assert EXTRA_TOOLS <= tools.keys()
     for name in EXTRA_TOOLS:
-        assert tools[name].annotations.readOnlyHint is True
-        assert tools[name].outputSchema["type"] == "object"
+        assert tools[name].annotations.read_only_hint is True
+        assert tools[name].output_schema["type"] == "object"
 
 
 async def test_emoji_substring_filter_and_alias(slack):

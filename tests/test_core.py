@@ -1,7 +1,8 @@
 import httpx
 import pytest
 from conftest import body
-from mcp.server.fastmcp.exceptions import ToolError
+from mcp import Client
+from mcp.server.mcpserver.exceptions import ToolError
 
 from slack_personal_mcp import slack as slack_api
 from slack_personal_mcp.server import mcp
@@ -146,11 +147,11 @@ async def test_unreadable_reply_to_a_write_is_unknown(slack):
 async def test_annotations():
     tools = {t.name: t.annotations for t in await mcp.list_tools()}
     for name, ann in tools.items():
-        assert ann.readOnlyHint is (name not in WRITE), name
-    assert tools["slack_lint"].openWorldHint is False
-    assert tools["slack_add_reaction"].idempotentHint is True
-    assert tools["slack_send_message"].destructiveHint is False
-    assert tools["slack_download_file"].destructiveHint is True
+        assert ann.read_only_hint is (name not in WRITE), name
+    assert tools["slack_lint"].open_world_hint is False
+    assert tools["slack_add_reaction"].idempotent_hint is True
+    assert tools["slack_send_message"].destructive_hint is False
+    assert tools["slack_download_file"].destructive_hint is True
 
 
 async def test_search_query_stays_out_of_logs(slack, call_tool, caplog):
@@ -188,3 +189,17 @@ async def test_read_tools_prefer_the_scope_slack_names(slack, call_tool):
     slack.on("conversations.info", {"ok": False, "error": "missing_scope", "needed": "mpim:read"})
     with pytest.raises(ToolError, match="scope.*: mpim:read; reinstall"):
         await call_tool("slack_channel_info", workspace="acme", channel_id="G1")
+
+
+async def test_model_reads_the_reason_and_logs_do_not(slack, caplog):
+    """Through the protocol, where the SDK replaces the text of an unexpected exception with a generic line."""
+    caplog.set_level("INFO")
+    slack.on("conversations.history", {"ok": False, "error": "not_in_channel"})
+    async with Client(mcp) as client:
+        failed = await client.call_tool("slack_read_channel", {"workspace": "acme", "channel_id": "C1"})
+        bad = await client.call_tool(
+            "slack_find_channel", {"workspace": "acme", "query": "x", "types": "secret codename"}
+        )
+    assert failed.is_error and "join the conversation in Slack first" in failed.content[0].text
+    assert bad.is_error and "types must be" in bad.content[0].text
+    assert "not_in_channel" not in caplog.text

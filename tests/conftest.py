@@ -65,8 +65,7 @@ def slack(monkeypatch) -> FakeSlack:
 def call_tool():
     async def _call(tool_name: str, /, **arguments):
         result = await mcp.call_tool(tool_name, arguments)
-        content = result[0] if isinstance(result, tuple) else result
-        return content[0].text
+        return result.content[0].text
 
     return _call
 

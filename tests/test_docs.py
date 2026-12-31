@@ -18,12 +18,12 @@ async def test_readme_lists_every_tool_with_its_arguments_and_kind():
     tools = {t.name: t for t in await mcp.list_tools()}
     assert sorted(name for name, *_ in TOOL_ROWS) == sorted(tools)
     for name, args, kind, _ in TOOL_ROWS:
-        schema = tools[name].inputSchema
+        schema = tools[name].input_schema
         required = set(schema.get("required", []))
         expected = [arg if arg in required else f"{arg}?" for arg in schema.get("properties", {})]
         assert (args.split(", ") if args else []) == expected, name
         hints = tools[name].annotations
-        assert kind == ("R" if hints.readOnlyHint else "D" if hints.destructiveHint else "W"), name
+        assert kind == ("R" if hints.read_only_hint else "D" if hints.destructive_hint else "W"), name
 
 
 def test_manifest_has_every_scope_the_readme_names():
