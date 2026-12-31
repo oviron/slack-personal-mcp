@@ -55,7 +55,7 @@ async def run_with_channel(config: ChannelConfig, streams=None) -> None:
             try:
                 await write_stream.send(SessionMessage(notification))
             except (anyio.ClosedResourceError, anyio.BrokenResourceError):
-                pass  # the client is gone; server.run is returning and cancels the listener
+                pass  # the client is gone; serve_loop is returning and cancels the listener
 
         listener = SocketModeListener(config, emit)
         async with server.lifespan(server) as state, anyio.create_task_group() as tg:
