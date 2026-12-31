@@ -50,7 +50,7 @@ httpx.HTTPTransport.handle_request = offline
         await session.initialize()
         result = await session.call_tool("slack_read_channel", {"workspace": "fromfile", "channel_id": "C1"})
     text = result.content[0].text
-    assert result.isError
+    assert result.is_error
     assert expected in text
 
 
@@ -76,10 +76,10 @@ main()
     async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
         tools = {tool.name: tool for tool in (await session.list_tools()).tools}
-        assert tools["slack_read_channel"].outputSchema["type"] == "object"
+        assert tools["slack_read_channel"].output_schema["type"] == "object"
         result = await session.call_tool("slack_read_channel", {"workspace": "acme", "channel_id": "C1"})
-    assert not result.isError
-    assert result.structuredContent == {
+    assert not result.is_error
+    assert result.structured_content == {
         "messages": [
             {"ts": "1.0", "time": "1970-01-01T00:00:01+00:00", "user_id": "U1", "user_name": "alice", "text": "hello"}
         ],

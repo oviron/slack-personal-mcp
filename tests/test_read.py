@@ -5,7 +5,7 @@ from threading import Event
 
 import httpx
 import pytest
-from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.mcpserver.exceptions import ToolError
 
 from slack_personal_mcp import tools_read
 from slack_personal_mcp.server import mcp
@@ -20,9 +20,9 @@ def catalogs(slack, *, team="T1", users=None, channels=None):
 
 
 async def result(name, **arguments):
-    content, structured = await mcp.call_tool(name, arguments)
-    assert json.loads(content[0].text) == structured
-    return structured
+    out = await mcp.call_tool(name, arguments)
+    assert json.loads(out.content[0].text) == out.structured_content
+    return out.structured_content
 
 
 async def test_history_cursor_time_bounds_and_projection(slack):
@@ -612,7 +612,7 @@ async def test_read_output_schemas():
     }
     tools = {tool.name: tool for tool in await mcp.list_tools()}
     for name in names:
-        assert tools[name].outputSchema["type"] == "object", name
+        assert tools[name].output_schema["type"] == "object", name
 
 
 async def test_rich_text_compares_whole_words(slack):

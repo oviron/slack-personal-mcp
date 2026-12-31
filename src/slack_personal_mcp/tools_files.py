@@ -7,7 +7,7 @@ import stat
 from typing import Any
 
 import httpx
-from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.mcpserver.exceptions import ToolError
 
 from .app import tool
 from .config import file_roots

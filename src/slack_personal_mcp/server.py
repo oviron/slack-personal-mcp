@@ -3,6 +3,7 @@ import sys
 
 import anyio
 from mcp import types
+from mcp.server.runner import serve_loop
 from mcp.server.stdio import stdio_server
 from mcp.shared.message import SessionMessage
 
@@ -35,15 +36,15 @@ def main(default_env_file: str | None = None, argv: list[str] | None = None) -> 
 
 async def run_with_channel(config: ChannelConfig, streams=None) -> None:
     """stdio MCP server that also declares claude/channel and pushes Slack messages once the client is ready."""
-    server = mcp._mcp_server
+    server = mcp._lowlevel_server
     server.instructions = INSTRUCTIONS
     options = server.create_initialization_options(experimental_capabilities={CAPABILITY: {}})
     ready = anyio.Event()
 
-    async def on_initialized(_: types.InitializedNotification) -> None:
+    async def on_initialized(_ctx, _params: types.NotificationParams) -> None:
         ready.set()
 
-    server.notification_handlers[types.InitializedNotification] = on_initialized
+    server.add_notification_handler("notifications/initialized", types.NotificationParams, on_initialized)
 
     async with stdio_server() if streams is None else contextlib.nullcontext(streams) as (read_stream, write_stream):
 
@@ -52,12 +53,14 @@ async def run_with_channel(config: ChannelConfig, streams=None) -> None:
                 jsonrpc="2.0", method=NOTIFICATION, params={"content": event.content, "meta": event.meta}
             )
             try:
-                await write_stream.send(SessionMessage(types.JSONRPCMessage(notification)))
+                await write_stream.send(SessionMessage(notification))
             except (anyio.ClosedResourceError, anyio.BrokenResourceError):
-                pass  # the client is gone; server.run is returning and cancels the listener
+                pass  # the client is gone; serve_loop is returning and cancels the listener
 
         listener = SocketModeListener(config, emit)
-        async with anyio.create_task_group() as tg:
+        async with server.lifespan(server) as state, anyio.create_task_group() as tg:
             tg.start_soon(listener.run, ready)
-            await server.run(read_stream, write_stream, options)
+            # Not server.run: it also serves the 2026-07-28 protocol, which has neither the experimental capability
+            # nor the initialized notification, so the channel would stay silent. Clients fall back to the handshake.
+            await serve_loop(server, read_stream, write_stream, lifespan_state=state, init_options=options)
             tg.cancel_scope.cancel()

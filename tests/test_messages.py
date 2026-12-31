@@ -4,7 +4,7 @@ import time
 
 import pytest
 from conftest import body
-from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.mcpserver.exceptions import ToolError
 
 pytestmark = pytest.mark.anyio
 

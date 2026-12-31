@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 from conftest import body
-from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.mcpserver.exceptions import ToolError
 
 from slack_personal_mcp.config import workspace_tokens
 from slack_personal_mcp.server import mcp

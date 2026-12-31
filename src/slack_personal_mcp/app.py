@@ -2,10 +2,13 @@ import functools
 from collections.abc import Callable
 
 import anyio.to_thread
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-mcp = FastMCP("slack-personal")
+from . import __version__
+
+mcp = MCPServer("slack-personal", version=__version__)
 
 # Tools that change something in Slack or on disk; SLACK_READ_ONLY drops them at startup.
 WRITE_TOOLS: set[str] = set()
@@ -19,13 +22,19 @@ def tool(
     def decorator(fn: Callable) -> Callable:
         @functools.wraps(fn)
         async def run(**kwargs):
-            return await anyio.to_thread.run_sync(functools.partial(fn, **kwargs))
+            try:
+                return await anyio.to_thread.run_sync(functools.partial(fn, **kwargs))
+            except ToolError:
+                raise
+            except Exception as exc:
+                # The SDK hides the text of any other exception, and the model needs Slack's reason to act on it.
+                raise ToolError(str(exc)) from exc
 
         annotations = ToolAnnotations(
-            readOnlyHint=not write,
-            destructiveHint=destructive if write else None,
-            idempotentHint=idempotent if write else None,
-            openWorldHint=not local,
+            read_only_hint=not write,
+            destructive_hint=destructive if write else None,
+            idempotent_hint=idempotent if write else None,
+            open_world_hint=not local,
         )
         mcp.add_tool(run, name=fn.__name__, description=fn.__doc__, annotations=annotations)
         if write:
