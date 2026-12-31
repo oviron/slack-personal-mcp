@@ -124,7 +124,7 @@ The end of the name becomes the alias: `acme`, `side-project`. `SLACK_READ_ONLY`
 
 ```bash
 claude mcp add --scope user --env SLACK_ENV_FILE="$HOME/.config/slack-personal-mcp/.env" --transport stdio slack-personal -- \
-  uvx --from git+https://github.com/oviron/slack-personal-mcp@v0.3.0 slack-personal-mcp
+  uvx --from git+https://github.com/oviron/slack-personal-mcp@v0.3.1 slack-personal-mcp
 ```
 
 **Claude Desktop** (Settings → Developer → Edit Config, `claude_desktop_config.json`) and
@@ -137,7 +137,7 @@ claude mcp add --scope user --env SLACK_ENV_FILE="$HOME/.config/slack-personal-m
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/oviron/slack-personal-mcp@v0.3.0",
+        "git+https://github.com/oviron/slack-personal-mcp@v0.3.1",
         "slack-personal-mcp"
       ],
       "env": { "SLACK_ENV_FILE": "/absolute/path/to/.config/slack-personal-mcp/.env" }
@@ -151,11 +151,11 @@ claude mcp add --scope user --env SLACK_ENV_FILE="$HOME/.config/slack-personal-m
 ```toml
 [mcp_servers.slack-personal]
 command = "uvx"
-args = ["--from", "git+https://github.com/oviron/slack-personal-mcp@v0.3.0", "slack-personal-mcp"]
+args = ["--from", "git+https://github.com/oviron/slack-personal-mcp@v0.3.1", "slack-personal-mcp"]
 env = { SLACK_ENV_FILE = "/absolute/path/to/.config/slack-personal-mcp/.env" }
 ```
 
-`SLACK_ENV_FILE` must be an absolute path: `~` is not expanded. If the client cannot find
+`SLACK_ENV_FILE` must be an absolute path or start with `~`. If the client cannot find
 `uvx`, put its full path (`which uvx`) into `command`.
 
 ### 4. Check
@@ -257,7 +257,7 @@ Set these in the client's `env` or in the env file; the environment wins over th
 
 ## Update and uninstall
 
-**Update:** replace the tag in the client config (`@v0.3.0`) with a newer one from
+**Update:** replace the tag in the client config (`@v0.3.1`) with a newer one from
 [Releases](https://github.com/oviron/slack-personal-mcp/releases) and restart the client. In a
 clone run `git pull` and `uv sync`. If a new version needs new scopes, add them to the Slack
 app, reinstall it and replace the token. [CHANGELOG.md](CHANGELOG.md) lists what changed.
@@ -276,7 +276,7 @@ or call [`auth.revoke`](https://docs.slack.dev/reference/methods/auth.revoke) wi
 
 | Error | What to do |
 |---|---|
-| `Unknown Slack workspace ...; choose one of: none set` | No tokens were loaded: check that `SLACK_ENV_FILE` is an absolute path to the right file |
+| `Unknown Slack workspace ...; choose one of: none set` | No tokens were loaded: check that `SLACK_ENV_FILE` is an absolute path (or starts with `~`) and leads to the right file |
 | `missing_scope` | Add the scope the error names under **User Token Scopes**, reinstall the app, replace the token |
 | `not_in_channel` | Join the conversation in Slack first |
 | `channel_not_found` | Check the id; private conversations and DMs need you to be a member |

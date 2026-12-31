@@ -1,3 +1,5 @@
+import os
+
 import httpx
 import pytest
 from conftest import body
@@ -5,6 +7,7 @@ from mcp import Client
 from mcp.server.mcpserver.exceptions import ToolError
 
 from slack_personal_mcp import slack as slack_api
+from slack_personal_mcp.config import load_env, workspace_tokens
 from slack_personal_mcp.server import mcp
 
 pytestmark = pytest.mark.anyio
@@ -203,3 +206,13 @@ async def test_model_reads_the_reason_and_logs_do_not(slack, caplog):
     assert failed.is_error and "join the conversation in Slack first" in failed.content[0].text
     assert bad.is_error and "types must be" in bad.content[0].text
     assert "not_in_channel" not in caplog.text
+
+
+async def test_env_file_in_home(monkeypatch, tmp_path):
+    (tmp_path / "slack.env").write_text("SLACK_USER_TOKEN_FROMHOME=xoxp-file\n")
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    monkeypatch.setenv("SLACK_ENV_FILE", "~/slack.env")
+    monkeypatch.setattr(os, "environ", os.environ.copy())  # load_dotenv writes there
+    load_env()
+    assert "fromhome" in workspace_tokens()
